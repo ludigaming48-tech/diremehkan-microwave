@@ -70,6 +70,138 @@ const smokeTex = () => ctex("smoke", 256, 256, (g) => {
   for (const [x, y, r, c] of [[90, 150, 60, "#8f8d96"], [150, 120, 70, "#a3a1aa"], [170, 165, 55, "#8f8d96"], [120, 100, 50, "#b4b2ba"]] as const) p.ell(x, y, r, r * 0.85, c, 0);
 });
 
+/** v3 density (§4b): bench wood with visible grain + knots + stains + cup rings (not flat M.wood) */
+const benchWoodTex = () => ctex("benchWoodMW", 512, 512, (g, r) => {
+  g.fillStyle = "#8a5a34"; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 12; i++) {
+    const y = i * 43;
+    g.fillStyle = ["#96683c", "#7d5028", "#8f6136", "#855631", "#9a6c40", "#7a4e26"][i % 6];
+    g.fillRect(0, y, 512, 43);
+    g.fillStyle = "rgba(40,20,10,0.55)"; g.fillRect(0, y, 512, 2);
+    for (let k = 0; k < 6; k++) {
+      g.strokeStyle = `rgba(60,32,12,${0.25 + r() * 0.3})`; g.lineWidth = 1 + r() * 2;
+      g.beginPath();
+      const gy = y + 5 + r() * 33;
+      g.moveTo(0, gy); g.bezierCurveTo(170, gy + (r() - 0.5) * 8, 340, gy + (r() - 0.5) * 8, 512, gy + (r() - 0.5) * 6);
+      g.stroke();
+    }
+    if (r() < 0.6) {
+      const kx = 40 + r() * 430, ky = y + 8 + r() * 27;
+      g.strokeStyle = "rgba(50,26,10,0.6)"; g.lineWidth = 2;
+      g.beginPath(); g.ellipse(kx, ky, 8 + r() * 5, 4 + r() * 3, 0, 0, Math.PI * 2); g.stroke();
+    }
+  }
+  for (let i = 0; i < 6; i++) {
+    g.fillStyle = `rgba(40,24,10,${0.08 + r() * 0.12})`;
+    g.beginPath(); g.ellipse(r() * 512, r() * 512, 20 + r() * 50, 12 + r() * 30, r() * 3, 0, Math.PI * 2); g.fill();
+  }
+  for (let i = 0; i < 3; i++) {
+    g.strokeStyle = "rgba(50,28,12,0.35)"; g.lineWidth = 3;
+    g.beginPath(); g.arc(60 + r() * 390, 60 + r() * 390, 14 + r() * 8, 0, Math.PI * 2); g.stroke();
+  }
+});
+/** chalkboard: dark green + chalk wave lines + "2.45 GHz" */
+const chalkTex = () => ctex("mwChalk", 700, 200, (g) => {
+  g.fillStyle = "#2e4a38"; g.fillRect(0, 0, 700, 200);
+  g.strokeStyle = "#3d5c48"; g.lineWidth = 6; g.strokeRect(4, 4, 692, 192);
+  g.strokeStyle = "rgba(240,240,230,0.9)"; g.lineWidth = 3;
+  for (let rw = 0; rw < 2; rw++) {
+    g.beginPath();
+    for (let x = 0; x <= 380; x += 10) { const y = 60 + rw * 55 + 16 * Math.sin((x / 380) * Math.PI * 4 + rw); x === 0 ? g.moveTo(x + 20, y) : g.lineTo(x + 20, y); }
+    g.stroke();
+  }
+  g.fillStyle = "rgba(240,240,230,0.95)"; g.font = "bold 44px serif"; g.textAlign = "left"; g.textBaseline = "middle";
+  g.fillText("2.45 GHz", 440, 100);
+  g.font = "28px serif"; g.fillStyle = "rgba(240,240,230,0.75)";
+  g.fillText("~ ~ ~", 440, 150);
+});
+/** wall plaque: cream + dark border + "RAYTHEON • 1945" (ST MARY'S sign pattern) */
+const rayPlaqueTex = () => ctex("mwRayPlaque", 700, 200, (g) => {
+  g.fillStyle = "#8a5a3a"; g.fillRect(0, 0, 700, 200);
+  g.fillStyle = "#f6ecd2"; g.fillRect(12, 12, 676, 176);
+  g.fillStyle = "#2e2a36"; g.font = "bold 58px serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText("RAYTHEON • 1945", 350, 100);
+});
+/** wall clock face */
+const mwClockTex = () => ctex("mwClock", 256, 256, (g) => {
+  g.fillStyle = "#f7f3e8"; g.beginPath(); g.arc(128, 128, 120, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = "#2e2a36"; g.lineWidth = 5; g.beginPath(); g.arc(128, 128, 118, 0, Math.PI * 2); g.stroke();
+  for (let h = 0; h < 12; h++) {
+    const a = (h / 12) * Math.PI * 2;
+    g.lineWidth = h % 3 === 0 ? 6 : 3;
+    g.beginPath(); g.moveTo(128 + 88 * Math.sin(a), 128 - 88 * Math.cos(a)); g.lineTo(128 + 100 * Math.sin(a), 128 - 100 * Math.cos(a)); g.stroke();
+  }
+  g.lineWidth = 7; g.beginPath(); g.moveTo(128, 128); g.lineTo(128 + 42 * Math.sin(-2.2), 128 - 42 * Math.cos(-2.2)); g.stroke();
+  g.lineWidth = 5; g.beginPath(); g.moveTo(128, 128); g.lineTo(128 + 72 * Math.sin(0.9), 128 - 72 * Math.cos(0.9)); g.stroke();
+  g.fillStyle = "#2e2a36"; g.beginPath(); g.arc(128, 128, 8, 0, Math.PI * 2); g.fill();
+});
+/** poster: RAYTHEON + RADAR + wave diagram */
+const posterTex = () => ctex("mwPoster", 400, 350, (g) => {
+  g.fillStyle = "#e8ddc0"; g.fillRect(0, 0, 400, 350);
+  g.strokeStyle = "#8a5a3a"; g.lineWidth = 8; g.strokeRect(6, 6, 388, 338);
+  g.fillStyle = "#2e2a36"; g.font = "bold 44px serif"; g.textAlign = "center";
+  g.fillText("RAYTHEON", 200, 58); g.font = "bold 30px serif"; g.fillText("R A D A R", 200, 100);
+  g.strokeStyle = "#4a6a8a"; g.lineWidth = 4;
+  for (let rw = 0; rw < 3; rw++) {
+    g.beginPath();
+    for (let x = 0; x <= 340; x += 10) { const y = 170 + rw * 45 + 14 * Math.sin((x / 340) * Math.PI * 4 + rw); x === 0 ? g.moveTo(x + 30, y) : g.lineTo(x + 30, y); }
+    g.stroke();
+  }
+  g.fillStyle = "#6a5a3a"; g.font = "24px serif"; g.fillText("2.45 GHz • 1945", 200, 320);
+});
+/** kitchen tile panel: white tiles + grey grout */
+const tileTexMW = () => ctex("mwTile", 512, 256, (g) => {
+  g.fillStyle = "#f2f2ee"; g.fillRect(0, 0, 512, 256);
+  g.strokeStyle = "#b9bcb8"; g.lineWidth = 3;
+  for (let x = 0; x <= 512; x += 64) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 256); g.stroke(); }
+  for (let y = 0; y <= 256; y += 64) { g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke(); }
+  g.fillStyle = "rgba(120,140,160,0.16)";
+  for (let i = 0; i < 8; i++) g.fillRect((i * 67) % 512, (i * 53) % 256, 60, 60);
+});
+/** watt gauge face: ticks + numbers + red needle + "WATT" */
+const gaugeTex = () => ctex("mwGauge", 128, 128, (g) => {
+  g.fillStyle = "#f7f3e8"; g.beginPath(); g.arc(64, 64, 62, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = "#2e2a36"; g.lineWidth = 4; g.beginPath(); g.arc(64, 64, 60, 0, Math.PI * 2); g.stroke();
+  for (let i = 0; i <= 10; i++) {
+    const a = Math.PI * (0.75 + (i / 10) * 1.5);
+    g.lineWidth = i % 5 === 0 ? 4 : 2;
+    g.beginPath(); g.moveTo(64 + 48 * Math.cos(a), 64 + 48 * Math.sin(a)); g.lineTo(64 + 58 * Math.cos(a), 64 + 58 * Math.sin(a)); g.stroke();
+  }
+  g.fillStyle = "#2e2a36"; g.font = "bold 13px sans-serif"; g.textAlign = "center";
+  g.fillText("0", 22, 96); g.fillText("500", 64, 116); g.fillText("1000", 106, 96);
+  g.font = "bold 12px sans-serif"; g.fillText("WATT", 64, 42);
+  g.strokeStyle = "#c23a3a"; g.lineWidth = 4;
+  g.beginPath(); g.moveTo(64, 64); g.lineTo(64 + 40 * Math.cos(Math.PI * 1.05), 64 + 40 * Math.sin(Math.PI * 1.05)); g.stroke();
+  g.fillStyle = "#2e2a36"; g.beginPath(); g.arc(64, 64, 5, 0, Math.PI * 2); g.fill();
+});
+/** Radarange door plaque: dark brass + "RADARANGE" */
+const radarPlaqueTex = () => ctex("mwRadarPlaque", 256, 64, (g) => {
+  g.fillStyle = "#6a5a2a"; g.fillRect(0, 0, 256, 64);
+  g.strokeStyle = "#d9c27a"; g.lineWidth = 3; g.strokeRect(3, 3, 250, 58);
+  g.fillStyle = "#f2e2a0"; g.font = "bold 30px serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText("RADARANGE", 128, 34);
+});
+/** small bottle label: cream + text lines */
+const labelTex = () => ctex("mwLabel", 128, 96, (g) => {
+  g.fillStyle = "#f6ecd2"; g.fillRect(0, 0, 128, 96);
+  g.fillStyle = "#2e2a36"; g.font = "bold 20px serif"; g.textAlign = "center"; g.fillText("H2O", 64, 26);
+  g.fillStyle = "#8a94a6";
+  for (let i = 0; i < 3; i++) g.fillRect(20, 44 + i * 14, 88, 5);
+});
+/** magnetron name plate */
+const magLabelTex = () => ctex("mwMagLabel", 256, 64, (g) => {
+  g.fillStyle = "#3a4048"; g.fillRect(0, 0, 256, 64);
+  g.strokeStyle = "#c9ccd2"; g.lineWidth = 3; g.strokeRect(3, 3, 250, 58);
+  g.fillStyle = "#e8ecf0"; g.font = "bold 28px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText("MAGNETRON", 128, 34);
+});
+/** warm oven glow (radial gradient, revealed when the Radarange door opens) */
+const ovenGlowTex = () => ctex("mwOvenGlow", 128, 256, (g) => {
+  const gr = g.createRadialGradient(64, 128, 8, 64, 128, 120);
+  gr.addColorStop(0, "rgba(255,240,200,1)"); gr.addColorStop(0.5, "rgba(255,170,60,0.9)"); gr.addColorStop(1, "rgba(180,60,10,0.55)");
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 256);
+});
+
 /** every lens position of the film looking at its subject: centre, sides and top of frame (houses there are left out) */
 const sightLines = (): Ray[] => {
   const out: Ray[] = [];
@@ -111,6 +243,7 @@ export class World {
   private sign = new THREE.Group();
   private fieldBushes: THREE.Object3D[] = [];
   private sprouts: THREE.Object3D[] = [];
+  private radDoor: THREE.Mesh; private radGlow: THREE.Mesh; private kitchen = new THREE.Group();
   private frustum = new THREE.Frustum();
   private m4 = new THREE.Matrix4(); private v = new THREE.Vector3(); private sph = new THREE.Sphere();
 
@@ -173,6 +306,7 @@ export class World {
     M.iron = twoTone(new THREE.MeshPhongMaterial({ color: "#3d414c", specular: "#8a8a8a", shininess: 60 }), 0.15);
     M.steel = twoTone(new THREE.MeshPhongMaterial({ color: "#7d8088", specular: "#b0b0b0", shininess: 45 }), 0.15); // bolts + eyes
     M.wood = lam("wood", () => ({ map: beam() }));
+    M.benchWood = lam("benchWoodMW", () => ({ map: benchWoodTex() }));
     M.bed = lam("bed", () => ({ map: bed() }));
     M.sand = lam("sand", () => ({ color: "#e2c992" }));
     for (const s of [-1, 1]) {
@@ -365,27 +499,40 @@ export class World {
     // The bench re-uses the FIELD zone; the furrow strips underneath read as worn wooden floorboards.
     {
       const lb = new Batch();
-      // bench top + legs + lower shelf (dark wood)
-      lb.add(boxGeo(V(170, D0 + 0.92, 66), V(190, D0 + 1.04, 74), 2), M.wood);
+      // bench top (v3: grained benchWood, not flat M.wood) + legs + lower shelf (dark wood)
+      lb.add(boxGeo(V(170, D0 + 0.92, 66), V(190, D0 + 1.04, 74), 2), M.benchWood);
       for (const [x, z] of [[170.6, 66.6], [189.4, 66.6], [170.6, 73.4], [189.4, 73.4]] as const)
         lb.add(boxGeo(V(x - 0.09, D0, z - 0.09), V(x + 0.09, D0 + 0.92, z + 0.09), 1), M.wood);
       lb.add(boxGeo(V(171, D0 + 0.3, 67), V(189, D0 + 0.42, 73), 2), M.wood);
-      // back wall with a window opening (bright panes = the window light), behind the bench at z 92
-      lb.add(boxGeo(V(168, D0, 91.8), V(176, D0 + 6, 92.2), 2), M.wall);
-      lb.add(boxGeo(V(184, D0, 91.8), V(192, D0 + 6, 92.2), 2), M.wall);
-      lb.add(boxGeo(V(176, D0 + 5, 91.8), V(184, D0 + 6, 92.2), 2), M.wall);
-      lb.add(boxGeo(V(176, D0, 91.8), V(184, D0 + 1.2, 92.2), 2), M.wall);
+      // front apron + 4 raised drawer panels + knobs (v3: the bench front is in the low-angle frames)
+      lb.add(boxGeo(V(171, D0 + 0.30, 65.95), V(189, D0 + 0.92, 66.05), 2), M.benchWood);
+      for (let d = 0; d < 4; d++) {
+        const cx = 173.8 + d * 4.2;
+        lb.add(boxGeo(V(cx - 1.8, D0 + 0.42, 65.90), V(cx + 1.8, D0 + 0.82, 65.97), 1), M.wood);
+        lb.add(new THREE.SphereGeometry(0.05, 10, 8), M.iron, new THREE.Matrix4().makeTranslation(cx, D0 + 0.62, 65.88));
+      }
+      // back wall with a window opening (bright panes = the window light), behind the bench at z 78 (v3: was 92)
+      lb.add(boxGeo(V(168, D0, 77.8), V(176, D0 + 6, 78.2), 2), M.wall);
+      lb.add(boxGeo(V(184, D0, 77.8), V(192, D0 + 6, 78.2), 2), M.wall);
+      lb.add(boxGeo(V(176, D0 + 5, 77.8), V(184, D0 + 6, 78.2), 2), M.wall);
+      lb.add(boxGeo(V(176, D0, 77.8), V(184, D0 + 1.2, 78.2), 2), M.wall);
       // window frame + mullions around the opening
-      lb.add(boxGeo(V(175.9, D0 + 1.1, 91.7), V(184.1, D0 + 1.25, 92.3), 1), M.wood);
-      lb.add(boxGeo(V(175.9, D0 + 4.95, 91.7), V(184.1, D0 + 5.1, 92.3), 1), M.wood);
-      lb.add(boxGeo(V(175.9, D0 + 1.2, 91.7), V(176.1, D0 + 5, 92.3), 1), M.wood);
-      lb.add(boxGeo(V(183.9, D0 + 1.2, 91.7), V(184.1, D0 + 5, 92.3), 1), M.wood);
-      lb.add(boxGeo(V(179.9, D0 + 1.2, 91.75), V(180.1, D0 + 5, 92.25), 1), M.wood);
-      lb.add(boxGeo(V(176, D0 + 3.05, 91.75), V(184, D0 + 3.2, 92.25), 1), M.wood);
+      lb.add(boxGeo(V(175.9, D0 + 1.1, 77.7), V(184.1, D0 + 1.25, 78.3), 1), M.wood);
+      lb.add(boxGeo(V(175.9, D0 + 4.95, 77.7), V(184.1, D0 + 5.1, 78.3), 1), M.wood);
+      lb.add(boxGeo(V(175.9, D0 + 1.2, 77.7), V(176.1, D0 + 5, 78.3), 1), M.wood);
+      lb.add(boxGeo(V(183.9, D0 + 1.2, 77.7), V(184.1, D0 + 5, 78.3), 1), M.wood);
+      lb.add(boxGeo(V(179.9, D0 + 1.2, 77.75), V(180.1, D0 + 5, 78.25), 1), M.wood);
+      lb.add(boxGeo(V(176, D0 + 3.05, 77.75), V(184, D0 + 3.2, 78.25), 1), M.wood);
+      // side walls: warm wood (v3 — NOT grey stone: stone goes blue-violet in the golden light, v2 t=2 defect)
+      lb.add(boxGeo(V(167.9, D0, 66), V(168.1, D0 + 4, 78), 2), M.wood);
+      lb.add(boxGeo(V(191.9, D0, 66), V(192.1, D0 + 4, 78), 2), M.wood);
+      // shelves: 2 levels x 2 spans (v3)
+      for (const sy of [2.6, 3.4]) for (const [x0, x1] of [[170, 176], [186, 191]] as const)
+        lb.add(boxGeo(V(x0, D0 + sy, 77.55), V(x1, D0 + sy + 0.06, 77.9), 1), M.wood);
       lb.build(R);
       // bright window panes (unlit: the window light itself)
       const win = new THREE.Mesh(new THREE.PlaneGeometry(8, 3.8), new THREE.MeshBasicMaterial({ color: "#eaf4ff" }));
-      win.position.set(180, D0 + 3.1, 91.9); win.rotation.y = Math.PI; win.layers.set(NOINK);
+      win.position.set(180, D0 + 3.1, 77.9); win.rotation.y = Math.PI; win.layers.set(NOINK);
       R.add(win);
       // magnetron on the bench: grey steel box + dark front panel + amber glow slot + waveguide tube on top
       const steelM = new THREE.MeshLambertMaterial({ color: "#8a94a0" });
@@ -399,16 +546,43 @@ export class World {
       R.add(magGlow);
       const magTube = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.5, 12), steelM);
       magTube.position.set(177.7, D0 + 1.79, 70.0); magTube.castShadow = true; R.add(magTube);
+      // watt gauge + MAGNETRON name plate on the door face (v3 density)
+      const magGaugeRim = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.04, 16), darkM);
+      magGaugeRim.rotation.x = Math.PI / 2; magGaugeRim.position.set(178.2, D0 + 1.35, 69.12); R.add(magGaugeRim);
+      const magGauge = new THREE.Mesh(new THREE.CircleGeometry(0.09, 24), new THREE.MeshBasicMaterial({ map: gaugeTex(), color: 0xe6e6e6 }));
+      magGauge.position.set(178.2, D0 + 1.35, 69.10); magGauge.rotation.y = Math.PI; magGauge.layers.set(NOINK); R.add(magGauge);
+      const magLabel = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.13), new THREE.MeshBasicMaterial({ map: magLabelTex(), color: 0xe6e6e6 }));
+      magLabel.position.set(177.2, D0 + 1.16, 69.13); magLabel.rotation.y = Math.PI; magLabel.layers.set(NOINK); R.add(magLabel);
       // Radarange giant oven (2 m tall) on the bench: cream cabinet + dark door + handle + round dial
       const creamM = new THREE.MeshLambertMaterial({ color: "#ddd5b8" });
       const rad = new THREE.Mesh(boxGeo(V(185.5, D0 + 1.04, 69.5), V(186.7, D0 + 3.04, 70.7), 2), creamM);
       rad.castShadow = true; rad.receiveShadow = true; R.add(rad);
-      const radDoor = new THREE.Mesh(boxGeo(V(185.6, D0 + 1.20, 69.45), V(186.6, D0 + 2.80, 69.58), 1), darkM);
-      R.add(radDoor);
-      const radHandle = new THREE.Mesh(boxGeo(V(186.35, D0 + 1.60, 69.40), V(186.45, D0 + 2.40, 69.52), 0), steelM);
-      R.add(radHandle);
-      const radDial = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.04, 16), glowM);
-      radDial.rotation.x = Math.PI / 2; radDial.position.set(186.1, D0 + 2.90, 69.44); R.add(radDial);
+      // 5 vent slats on the west face (v3)
+      for (let v = 0; v < 5; v++)
+        R.add(new THREE.Mesh(boxGeo(V(185.46, D0 + 1.37 + v * 0.2, 69.7), V(185.50, D0 + 1.43 + v * 0.2, 70.2), 0), darkM));
+      // 2 amber dials + RADARANGE plaque above the door (v3)
+      for (const dx of [185.75, 186.45]) {
+        const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.04, 16), glowM);
+        dial.rotation.x = Math.PI / 2; dial.position.set(dx, D0 + 2.92, 69.44); R.add(dial);
+      }
+      const radPlaque = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.16), new THREE.MeshBasicMaterial({ map: radarPlaqueTex(), color: 0xe6e6e6 }));
+      radPlaque.position.set(186.1, D0 + 2.92, 69.44); radPlaque.rotation.y = Math.PI; radPlaque.layers.set(NOINK); R.add(radPlaque);
+      // 3 dark buttons below the door (v3)
+      for (const bx of [185.75, 186.1, 186.45])
+        R.add(new THREE.Mesh(boxGeo(V(bx - 0.04, D0 + 1.09, 69.465), V(bx + 0.04, D0 + 1.15, 69.495), 0), darkM));
+      // power cable down the east side + coil on the bench (v3)
+      const radCable = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.5, 8), darkM);
+      radCable.position.set(186.75, D0 + 1.04, 70.5); R.add(radCable);
+      const radCoil = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.025, 8, 20), darkM);
+      radCoil.rotation.x = Math.PI / 2; radCoil.position.set(187.0, D0 + 1.06, 70.9); R.add(radCoil);
+      // hinged door (left hinge x 185.6) + handle child + warm glow revealed when open (v3)
+      const doorGeo = new THREE.BoxGeometry(1.0, 1.6, 0.13); doorGeo.translate(0.5, 0, 0);
+      this.radDoor = new THREE.Mesh(doorGeo, darkM);
+      this.radDoor.position.set(185.6, D0 + 2.0, 69.515); this.radDoor.castShadow = true; R.add(this.radDoor);
+      const radHandle = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.8, 0.12), steelM);
+      radHandle.position.set(0.8, 0, -0.06); this.radDoor.add(radHandle);
+      this.radGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 1.55), new THREE.MeshBasicMaterial({ map: ovenGlowTex(), color: 0xffffff }));
+      this.radGlow.position.set(186.1, D0 + 2.0, 69.48); this.radGlow.rotation.y = Math.PI; this.radGlow.layers.set(NOINK); this.radGlow.visible = false; R.add(this.radGlow);
       // tiny modern oven on the bench: white box + dark door window
       const whiteM = new THREE.MeshLambertMaterial({ color: "#f2f2f2" });
       const tiny = new THREE.Mesh(boxGeo(V(181.8, D0 + 1.04, 69.6), V(182.6, D0 + 1.44, 70.4), 2), whiteM);
@@ -432,6 +606,75 @@ export class World {
           new THREE.MeshLambertMaterial({ color: "#d8b45a" }));
         liq.position.set(x, D0 + 1.1, 73.2); R.add(liq);
       }
+      // bottle labels on the first 3 bottles (v3: writing on objects)
+      for (let i = 0; i < 3; i++) {
+        const lab = new THREE.Mesh(new THREE.PlaneGeometry(0.1, 0.07), new THREE.MeshBasicMaterial({ map: labelTex(), color: 0xe6e6e6 }));
+        lab.position.set(172.5 + i * 0.55, D0 + 1.3, 73.07); lab.rotation.y = Math.PI; lab.layers.set(NOINK); R.add(lab);
+      }
+      // wall dressing on the back wall (v3): chalkboard / plaque / clock / poster / cable
+      const wallSign = (tex: THREE.Texture, w: number, h: number, x: number, y: number) => {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, color: 0xe6e6e6 }));
+        m.position.set(x, y, 77.85); m.rotation.y = Math.PI; m.layers.set(NOINK); R.add(m);
+      };
+      wallSign(chalkTex(), 4, 1.14, 172.5, D0 + 1.75);
+      wallSign(rayPlaqueTex(), 3, 0.8, 189.5, D0 + 4.5);
+      wallSign(posterTex(), 1.6, 1.4, 185.5, D0 + 4.6);
+      const clockRim = new THREE.Mesh(new THREE.CircleGeometry(0.44, 32), new THREE.MeshLambertMaterial({ color: "#2e2a36" }));
+      clockRim.position.set(174.5, D0 + 4.2, 77.84); clockRim.rotation.y = Math.PI; R.add(clockRim);
+      const clockFace = new THREE.Mesh(new THREE.CircleGeometry(0.4, 32), new THREE.MeshBasicMaterial({ map: mwClockTex(), color: 0xe6e6e6 }));
+      clockFace.position.set(174.5, D0 + 4.2, 77.83); clockFace.rotation.y = Math.PI; clockFace.layers.set(NOINK); R.add(clockFace);
+      const wallCable = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 3, 8), darkM);
+      wallCable.position.set(191.5, D0 + 2.5, 77.82); R.add(wallCable);
+      // shelf dressing (v3): small bottles + a lying book per shelf span
+      const shelfCols = ["#7a9a5a", "#4a6a8a", "#c23a3a", "#d8b45a", "#5a4a6a", "#3a7a6a"];
+      for (const sy of [2.66, 3.46]) for (const [x0, x1] of [[170, 176], [186, 191]] as const) {
+        for (let i = 0; i < 4; i++) {
+          const h = [0.32, 0.42, 0.28, 0.38][i], r = 0.06 + (i % 3) * 0.0075;
+          const bm = new THREE.MeshLambertMaterial({ color: shelfCols[(i + (x0 === 186 ? 2 : 0) + (sy > 3 ? 1 : 0)) % 6] });
+          const btl = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.1, h, 10), bm);
+          btl.position.set(x0 + 0.6 + i * 1.2, D0 + sy + h / 2, 77.7); R.add(btl);
+        }
+        const sbook = new THREE.Mesh(boxGeo(V(x1 - 0.65, D0 + sy, 77.55), V(x1 - 0.15, D0 + sy + 0.05, 77.85), 0),
+          new THREE.MeshLambertMaterial({ color: "#c23a3a" }));
+        R.add(sbook);
+      }
+      // table props (v3, all low so faces stay clear): cutting board, cup, bowl, kernels, bowl, cable coil, books
+      const board = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.02, 0.45), M.benchWood);
+      board.position.set(179, D0 + 1.05, 70.2); R.add(board);
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.055, 0.1, 12), new THREE.MeshLambertMaterial({ color: "#e8e2d2" }));
+      cup.position.set(180.3, D0 + 1.09, 69.8); R.add(cup);
+      const coffee = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.01, 12), new THREE.MeshLambertMaterial({ color: "#3a2410" }));
+      coffee.position.set(180.3, D0 + 1.14, 69.8); R.add(coffee);
+      const bowlS = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.11, 0.07, 14), new THREE.MeshLambertMaterial({ color: "#4a6a8a" }));
+      bowlS.position.set(180.2, D0 + 1.075, 70.9); R.add(bowlS);
+      for (const [kx, kz] of [[178.4, 70.8], [179.8, 69.6], [178.9, 70.9], [180.0, 71.0]] as const) {
+        const k = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), new THREE.MeshLambertMaterial({ color: "#f2c230" }));
+        k.scale.y = 0.7; k.position.set(kx, D0 + 1.065, kz); R.add(k);
+      }
+      const bowlB = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.12, 0.08, 14), new THREE.MeshLambertMaterial({ color: "#7a9a5a" }));
+      bowlB.position.set(188, D0 + 1.08, 72.8); R.add(bowlB);
+      const cableCoil = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.025, 8, 20), darkM);
+      cableCoil.rotation.x = Math.PI / 2; cableCoil.position.set(172, D0 + 1.06, 72.8); R.add(cableCoil);
+      const bookCols = ["#c23a3a", "#3f6fb5", "#2f8a4f"];
+      for (let i = 0; i < 3; i++) {
+        const bk = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.04, 0.25), new THREE.MeshLambertMaterial({ color: bookCols[i] }));
+        bk.position.set(189, D0 + 1.06 + i * 0.045, 72.5); R.add(bk);
+      }
+      // kitchen set, shots 9-10 only (v3): tile backsplash + plate + food + kettle
+      const tile = new THREE.Mesh(new THREE.PlaneGeometry(4, 1.8), new THREE.MeshBasicMaterial({ map: tileTexMW(), color: 0xe6e6e6 }));
+      tile.position.set(182, D0 + 2.1, 77.88); tile.rotation.y = Math.PI; tile.layers.set(NOINK); this.kitchen.add(tile);
+      const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.04, 20), new THREE.MeshLambertMaterial({ color: "#f2f2ee" }));
+      plate.position.set(183.8, D0 + 1.06, 70.8); this.kitchen.add(plate);
+      const foodCols = ["#d8b45a", "#7a9a5a", "#c25a3a"];
+      for (let i = 0; i < 3; i++) {
+        const mound = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 10), new THREE.MeshLambertMaterial({ color: foodCols[i] }));
+        mound.scale.y = 0.55; mound.position.set(183.65 + i * 0.15, D0 + 1.1, 70.75 + (i % 2) * 0.12); this.kitchen.add(mound);
+      }
+      const kettle = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.2, 14), steelM);
+      kettle.position.set(184.5, D0 + 1.14, 72.5); this.kitchen.add(kettle);
+      const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.25, 8), steelM);
+      spout.rotation.z = 0.7; spout.position.set(184.35, D0 + 1.18, 72.5); this.kitchen.add(spout);
+      this.kitchen.visible = false; R.add(this.kitchen);
     }
 
     // water: its own mesh so the ripples can drift
@@ -622,6 +865,11 @@ export class World {
     // Microwave: no potato rows / sprouted gardens in the lab — hidden in every shot
     for (const o of this.fieldBushes) o.visible = false;
     for (const o of this.sprouts) o.visible = false;
+    // ---- Microwave v3: Radarange door opens f1600-1660, glow + kitchen only in shots 9-10 ----
+    const openK = f < 1600 ? 0 : f > 1660 ? 1 : smooth((f - 1600) / 60);
+    this.radDoor.rotation.y = 1.9 * openK;
+    this.radGlow.visible = openK > 0.05;
+    this.kitchen.visible = id === 9 || id === 10;
     for (const sm of this.smoke) {
       const u = (t * 0.11 + sm.k) % 1, sz = 3 + u * 9;
       sm.m.position.set(sm.top[0] - u * 18, sm.top[1] + u * 13 + u * u * 4, sm.top[2] + u * 3);

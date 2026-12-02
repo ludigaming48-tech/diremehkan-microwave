@@ -4,7 +4,7 @@
 // kicks that flip sign every frame; no hand-held float.
 // Year shown on screen: 1945 (STUDY.md — never a day date). Price beat: "5000" (Radarange, $5.000).
 // Places (bridge world coords, ground y = D0 = 6): the Raytheon lab bench re-uses the FIELD zone around
-// [180, D0, 70] (bench top D0+1.04, magnetron on top, wall + window behind at z 92); characters stand behind
+// [180, D0, 70] (bench top D0+1.04, magnetron on top, wall + window behind at z 78, v3); characters stand behind
 // the bench at z ~71.5 like behind a counter. The Radarange (2 m tall) stands on the bench at x ~186;
 // the tiny modern oven sits on the bench at x ~182. The bridge/town/river geometry stays in the world
 // but no camera ever looks at it.
@@ -138,37 +138,51 @@ export const snapEnd = (snap: number): V3 => {
   return [ANCHOR[0] - 0.6 * u, ANCHOR[1] + 5.5 * u - 2.0 * u * u, ANCHOR[2] + 4.5 * u];
 };
 
-// ---- framings (f -> camera); each pushes in from the frame its key starts ----
+// ---- framings v3 (f -> camera); each pushes in from the frame its key starts ----
 // Bench top is D0+1.04, magnetron top D0+1.54, characters behind the bench at z ~71.5.
-// shot 1 (hook, golden bench): wide of Spencer + Rekan at the bench -> MS of the two
-const S1a = (f: number) => dolly([173, D0 + 2.6, 58], [180, D0 + 1.4, 70], pushK(f, 0, 0.0025), { fov: 44 });
-const S1b = (f: number) => dolly([177, D0 + 1.9, 63], [180, D0 + 1.5, 70], pushK(f, 40, 0.002), { fov: 40, roll: -0.03 });
-// shot 2 (1945 lab): high crane down to the bench -> MS Spencer + magnetron -> closer on "bertaruh" (f 446)
-const S2a = (f: number) => zoom([180, D0 + 8, 56], [180, D0 + 1, 70], 50, pushK(f, 167, 0.002));
-const S2b = (f: number) => zoom([176, D0 + 3.5, 62], [179, D0 + 1.3, 70], 42, pushK(f, 300, 0.002));
-const S2c = (f: number) => dolly([177.5, D0 + 2.2, 64], [180, D0 + 1.2, 70], pushK(f, 446, 0.002, 0.006, 30), { fov: 40 });
-// shot 3 (popcorn): kernels on the bench -> CU on "meletup" (f 630)
-const S3a = (f: number) => dolly([177, D0 + 2.0, 64], [179, D0 + 1.2, 70], pushK(f, 562, 0.0025), { fov: 38 });
-const S3b = (f: number) => dolly([178.5, D0 + 1.8, 66], [179.5, D0 + 1.15, 70], pushK(f, 625, 0.002), { fov: 34 });
-// shot 4 (egg): egg on the bench -> cut to the colleague's face on "meledak" (f 705)
-const S4a = (f: number) => dolly([177, D0 + 2.0, 64], [179.5, D0 + 1.3, 70], pushK(f, 655, 0.0025), { fov: 38 });
-const S4b = (f: number) => dolly([178.5, D0 + 1.9, 65.5], [181.8, D0 + 1.6, 72], pushK(f, 705, 0.002), { fov: 34 });
-// shot 5 (cold room): magnetron CU, punch push on "sendiri" (f 892)
-const S5a = (f: number) => dolly([178.8, D0 + 2.0, 66.5], [177.6, D0 + 1.35, 70], pushK(f, 771, 0.002, 0.006, 35), { fov: 34 });
-// shot 6 (reveal): magnetron + waves wide -> closer on "magnetron" (f 994)
-const S6a = (f: number) => dolly([176, D0 + 2.4, 60], [178.5, D0 + 1.4, 70], pushK(f, 893, 0.002), { fov: 42 });
-const S6b = (f: number) => dolly([178, D0 + 1.9, 65], [178.5, D0 + 1.3, 70], pushK(f, 990, 0.002), { fov: 36 });
-// shot 7 (bio): Spencer MS, steady
-const S7a = (f: number) => dolly([177, D0 + 2.0, 63.5], [180, D0 + 1.5, 70], pushK(f, 1140, 0.0025), { fov: 38 });
-// shot 8 (patent + Radarange): wide of the giant oven -> closer on "Radarange" (f 1467) -> cut on "5000" (f 1661)
-const S8a = (f: number) => dolly([174, D0 + 3, 58], [184, D0 + 1.6, 70], pushK(f, 1265, 0.0016), { fov: 46 });
-const S8b = (f: number) => dolly([179, D0 + 2.2, 62], [185.5, D0 + 1.8, 70], pushK(f, 1460, 0.002), { fov: 40 });
-const S8c = (f: number) => dolly([182, D0 + 2.0, 64], [185.5, D0 + 1.6, 70], pushK(f, 1661, 0.002), { fov: 38 });
-// shot 9 (kitchen): MS of the tiny oven + modern cook
-const S9a = (f: number) => dolly([177, D0 + 2.0, 64], [182, D0 + 1.3, 70], pushK(f, 1684, 0.0025), { fov: 40 });
-// shot 10 (punchline): high golden wide over the bench -> cut to MS on "tercepat" (f 1879)
-const S10a = (f: number) => dolly([168, D0 + 9, 52], [181, D0 + 1, 71], pushK(f, 1779, 0.0016), { fov: 46 });
-const S10b = (f: number) => dolly([174, D0 + 4, 60], [180, D0 + 1.3, 70], pushK(f, 1879, 0.002), { fov: 42 });
+// 18 framings, 10 shots (REBUILD-V3-DESIGN.md §3, revisi 05:2x + §2b setup-beda).
+// DEVIATIONS from the design (geometry-forced, see REBUILD-V3-CHECKPOINT.md):
+//  S1a: design cam sat INSIDE the magnetron box + choc below the bench top -> moved east of the
+//    magnetron, look raised so the face joins the hand in frame.
+//  S5: design frame too tight (gauge 19 deg off-axis, Spencer out) -> pulled back, fov 32 -> 36.
+//  S6b: design cam kept exactly; molecules cluster in cast.ts (design spread 2.2 m vs 0.76 m frame).
+//  S8c: design frame exactly filled by the Radarange (dial top cut) -> pulled back 0.8 m.
+//  S10a: design frame too narrow for 4 people -> pulled back, fov 40 -> 42, group bunched.
+//  S10b: design look missed the tiny oven by 1.7 m -> re-aimed at the oven, choc moved with it.
+//  S4a: design cam kept exactly; Spencer (x 179) is 37 deg off-axis so S4a is Rekan solo + egg.
+// shot 1 (hook, golden bench): ECU hand + chocolate -> MS of the two
+const S1a = (f: number) => dolly([180.3, D0 + 1.6, 69.3], [179, D0 + 1.4, 71.3], pushK(f, 0, 0.0025), { fov: 30 });
+const S1b = (f: number) => dolly([176.5, D0 + 1.9, 64.5], [180, D0 + 1.5, 71], pushK(f, 40, 0.002), { fov: 38, roll: -0.03 });
+// shot 2 (1945 lab): wide 3/4 from the south-east -> MS Spencer + magnetron -> PROFILE 3/4 from the WEST
+// (v3 §2b: S2c is a different setup by content, not a push-in of S2b)
+const S2a = (f: number) => dolly([196, D0 + 2.5, 60], [179, D0 + 1.4, 71], pushK(f, 167, 0.0016), { fov: 44 });
+const S2b = (f: number) => dolly([176, D0 + 1.9, 64], [179, D0 + 1.4, 70.5], pushK(f, 300, 0.002), { fov: 38 });
+const S2c = (f: number) => dolly([172, D0 + 2.2, 68], [179.5, D0 + 1.5, 71.5], pushK(f, 446, 0.002), { fov: 34 });
+// shot 3 (popcorn): TOP-DOWN kernels (no characters) -> CU on "meletup" (f 630) -> MS + kernel gag
+const S3a = (f: number) => dolly([180, D0 + 8, 70], [179, D0 + 1.05, 70], pushK(f, 562, 0.0025), { fov: 40 });
+const S3b = (f: number) => dolly([178, D0 + 1.6, 67], [179, D0 + 1.4, 70], pushK(f, 625, 0.002), { fov: 32 });
+const S3c = (f: number) => dolly([176.5, D0 + 1.9, 64.5], [179.5, D0 + 1.5, 71], pushK(f, 640, 0.002), { fov: 38 });
+// shot 4 (egg): LOW ANGLE colleague + egg like a bomb -> CU face on "meledak" (f 705) -> MS Spencer -> wide + smoke
+const S4a = (f: number) => dolly([181, D0 + 1.2, 67.5], [181.8, D0 + 1.7, 71.5], pushK(f, 655, 0.0025), { fov: 36 });
+const S4b = (f: number) => dolly([181.8, D0 + 1.7, 69.5], [181.8, D0 + 1.65, 71.5], pushK(f, 705, 0.002), { fov: 30 });
+const S4c = (f: number) => dolly([177, D0 + 1.9, 65], [179.5, D0 + 1.5, 71], pushK(f, 712, 0.002), { fov: 38 });
+const S4d = (f: number) => dolly([175, D0 + 2.4, 60], [180, D0 + 1.4, 71], pushK(f, 720, 0.0016), { fov: 42 });
+// shot 5 (cold room): magnetron CU + Spencer leaning in, punch push on "sendiri" (f 892)
+const S5a = (f: number) => dolly([174.5, D0 + 1.9, 64.5], [178.3, D0 + 1.4, 70.3], pushK(f, 771, 0.002, 0.006, 35), { fov: 36 });
+// shot 6 (reveal): magnetron + waves wide -> ECU H2O MOLECULES (v3 §2b: different content, not a push-in)
+const S6a = (f: number) => dolly([176.5, D0 + 2.0, 62], [178.5, D0 + 1.5, 70], pushK(f, 893, 0.002), { fov: 42 });
+const S6b = (f: number) => dolly([179.5, D0 + 1.6, 68], [178.2, D0 + 1.6, 70.2], pushK(f, 990, 0.002), { fov: 30 });
+// shot 7 (bio): Spencer MS, REVERSE from the north (camera inside the room, z 76), steady
+const S7a = (f: number) => dolly([180, D0 + 2.0, 76], [180, D0 + 1.5, 71.5], pushK(f, 1140, 0.0025), { fov: 38 });
+// shot 8 (patent + Radarange): MS patent paper -> LOW ANGLE heroic Radarange -> cut to CU dial + price (f 1661)
+const S8a = (f: number) => dolly([177, D0 + 1.9, 64.5], [179.5, D0 + 1.5, 71], pushK(f, 1265, 0.0016), { fov: 38 });
+const S8b = (f: number) => dolly([182, D0 + 0.7, 63], [186.1, D0 + 2.2, 70], pushK(f, 1460, 0.002), { fov: 40 });
+const S8c = (f: number) => dolly([184.2, D0 + 1.9, 65.8], [186.1, D0 + 2.1, 69.8], pushK(f, 1661, 0.002), { fov: 30 });
+// shot 9 (kitchen): MS of the tiny oven + modern cook, from the south-east
+const S9a = (f: number) => dolly([192, D0 + 2.0, 62], [182, D0 + 1.3, 70.5], pushK(f, 1684, 0.0025), { fov: 40 });
+// shot 10 (punchline): MS of all four laughing (eye-level, NOT the v2 high wide) -> cut to CU choc + tiny oven
+const S10a = (f: number) => dolly([176, D0 + 1.9, 63.5], [179.8, D0 + 1.5, 71], pushK(f, 1779, 0.0016), { fov: 42 });
+const S10b = (f: number) => dolly([180.8, D0 + 1.6, 67.8], [182.2, D0 + 1.3, 69.8], pushK(f, 1879, 0.002), { fov: 30 });
 
 const CAMS: Record<number, Key[]> = {
   1: [
@@ -178,20 +192,23 @@ const CAMS: Record<number, Key[]> = {
   2: [
     { f: 167, s: S2a },
     { f: 300, dur: 18, s: S2b },
-    { f: 446, dur: 20, s: S2c },
+    { f: 446, dur: 20, s: S2c }, // glide to the west profile (different setup, §2b)
   ],
   3: [
     { f: 562, s: S3a },
-    { f: 625, dur: 20, s: S3b }, // glide onto "meletup"
+    { f: 625, cut: true, s: S3b }, // cut on "meletup"
+    { f: 640, cut: true, s: S3c }, // cut to the laughing MS + kernel gag
   ],
   4: [
     { f: 655, s: S4a },
     { f: 705, cut: true, s: S4b }, // cut on "meledak"
+    { f: 712, cut: true, s: S4c }, // cut to Spencer laughing
+    { f: 720, cut: true, s: S4d }, // cut to the wide + smoke
   ],
   5: [{ f: 771, s: S5a }],
   6: [
     { f: 893, s: S6a },
-    { f: 990, dur: 20, s: S6b }, // glide onto "magnetron"
+    { f: 990, dur: 20, s: S6b }, // glide onto the molecule ECU
   ],
   7: [{ f: 1140, s: S7a }],
   8: [
@@ -239,25 +256,28 @@ const eyesAt = (x: number, z: number) => (f: number): V3 => [x, D0 + 1.6, z];
 const magAt = (x: number, z: number) => (f: number): V3 => [x, D0 + 1.3, z];
 const ovenAt = (x: number, z: number) => (f: number): V3 => [x, D0 + 1.8, z];
 export const DOF: Dof[] = [
-  { f: 0, cInf: 12, focus: eyesAt(180, 70) }, // hook MS: Spencer + Rekan sharp, bench soft
-  { f: 40, dur: 30, cInf: 14, focus: eyesAt(180, 70) },
-  { f: 167, cInf: 0 }, // lab establishing (crane down)
-  { f: 300, dur: 18, cInf: 10, focus: eyesAt(179, 70) }, // Spencer + magnetron MS
-  { f: 446, dur: 20, cInf: 12, focus: eyesAt(180, 70) }, // "bertaruh" closer
-  { f: 562, cInf: 12, focus: magAt(179, 70) }, // corn on the bench
-  { f: 625, dur: 20, cInf: 14, focus: magAt(179.5, 70) }, // "meletup" CU
-  { f: 655, cInf: 12, focus: magAt(179.5, 70) }, // egg on the bench
+  { f: 0, cInf: 12, focus: magAt(179, 71) }, // hook ECU: the chocolate in Spencer's hand, sharp
+  { f: 40, dur: 30, cInf: 14, focus: eyesAt(180, 71) },
+  { f: 167, cInf: 0 }, // lab establishing (wide 3/4 from the south-east)
+  { f: 300, dur: 18, cInf: 10, focus: eyesAt(179.5, 71.5) }, // Spencer + magnetron MS
+  { f: 446, dur: 20, cInf: 12, focus: eyesAt(179.5, 71.5) }, // "bertaruh" west profile (Spencer's face)
+  { f: 562, cInf: 12, focus: magAt(179, 70.2) }, // corn on the cutting board (top-down)
+  { f: 625, dur: 20, cInf: 14, focus: magAt(179, 70.5) }, // "meletup" CU
+  { f: 640, cInf: 12, focus: eyesAt(179.5, 71.5) }, // laughing MS + kernel gag
+  { f: 655, cInf: 12, focus: eyesAt(181.8, 72) }, // egg held like a bomb
   { f: 705, cInf: 14, focus: eyesAt(181.8, 72) }, // colleague's face, egg explodes
-  { f: 771, cInf: 14, focus: magAt(177.6, 70) }, // magnetron CU, cold room
+  { f: 712, cInf: 12, focus: eyesAt(179, 71.5) }, // Spencer laughing MS
+  { f: 720, cInf: 0 }, // wide lab + smoke
+  { f: 771, cInf: 14, focus: magAt(177.6, 70) }, // magnetron CU, cold room (gauge on its face)
   { f: 893, cInf: 10, focus: magAt(178.5, 70) }, // reveal wide
-  { f: 990, dur: 20, cInf: 14, focus: magAt(178.5, 70) }, // "magnetron" closer
-  { f: 1140, cInf: 12, focus: eyesAt(180, 70) }, // bio MS
-  { f: 1265, cInf: 0 }, // Radarange wide
-  { f: 1460, dur: 20, cInf: 10, focus: ovenAt(185.5, 70) }, // "Radarange" closer
-  { f: 1661, cInf: 12, focus: ovenAt(185.5, 70) }, // "5000" beat
-  { f: 1684, cInf: 10, focus: eyesAt(182, 70) }, // kitchen MS
-  { f: 1779, cInf: 0 }, // punchline wide
-  { f: 1879, cInf: 10, focus: eyesAt(180, 70) }, // "tercepat" MS
+  { f: 990, dur: 20, cInf: 14, focus: () => [178.2, D0 + 1.6, 70.2] }, // molecule ECU (v3 §3: focus = molecules)
+  { f: 1140, cInf: 12, focus: eyesAt(180, 71.5) }, // bio MS (reverse from the north)
+  { f: 1265, cInf: 0 }, // patent + Radarange wide
+  { f: 1460, dur: 20, cInf: 10, focus: ovenAt(186.1, 70) }, // "Radarange" low-angle hero
+  { f: 1661, cInf: 12, focus: () => [186.1, D0 + 2.9, 69.44] }, // "5000" beat: the dial itself
+  { f: 1684, cInf: 10, focus: ovenAt(182.2, 70) }, // kitchen MS: the tiny oven
+  { f: 1779, cInf: 10, focus: eyesAt(179.8, 71.5) }, // punchline MS: the laughing group
+  { f: 1879, cInf: 10, focus: magAt(182.2, 70) }, // "tercepat" CU: chocolate + tiny oven
 ];
 export const dofAt = (f: number) => {
   let i = 0; while (i + 1 < DOF.length && f >= DOF[i + 1].f) i++;

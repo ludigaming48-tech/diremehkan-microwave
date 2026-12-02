@@ -450,6 +450,14 @@ const stand = (cam: CamInfo, t: number, out: Stage, who: Who, x: number, z: numb
     { mode: "stand", expr, blink: lidAt(t, who.i) }, {}, scale));
   blob(out, x, y, z, scale);
 };
+/** a standing character in side/profile view, with an optional lean (Place.roll: + tips the head screen-left, - screen-right).
+ *  bodySide faces screen-right by default; mirror=true faces screen-left. */
+const sideStand = (cam: CamInfo, t: number, out: Stage, who: Who, x: number, z: number, expr: Expr, mirror: boolean, roll = 0, scale = 1) => {
+  const pl = person(cam, who, x, D0, z, { side: true, mirror }, {}, { mode: "stand", expr, blink: lidAt(t, who.i) }, scale);
+  if (roll) pl.roll = roll;
+  out.places.push(pl);
+  blob(out, x, D0, z, scale);
+};
 /** a marching guard walking +z into the field */
 const guardMarch = (cam: CamInfo, t: number, out: Stage, i: number, x: number, z: number, expr: Expr) => {
   const ph = q(((t * 2 + i * 0.13) % 1), 120);
@@ -476,6 +484,17 @@ const eggDraw = (p: Pen) => {
   p.ell(100, 110, 55, 70, "#f7f3e8", 6);
   p.ell(100, 120, 22, 26, "#f2a81e", 5);
 };
+/** a melting chocolate drip on a 120 x 200 canvas: droplet + falling drop */
+const dripDraw = (p: Pen) => {
+  p.ell(60, 60, 22, 34, "#5a2d12", 5);
+  p.ell(60, 115, 12, 20, "#5a2d12", 5);
+};
+/** a popped kernel on a 200 x 200 canvas: 3 overlapping white puffs (the gag kernel on Spencer's head) */
+const popDraw = (p: Pen) => {
+  p.ell(70, 110, 40, 36, "#f7f3e8", 6);
+  p.ell(130, 105, 38, 34, "#f7f3e8", 6);
+  p.ell(100, 70, 36, 32, "#fffdf5", 6);
+};
 /** sine waves on a 600 x 200 canvas: three stacked waves (the invisible waves, made visible) */
 const waveDraw = (p: Pen) => {
   for (let r = 0; r < 3; r++) {
@@ -499,94 +518,133 @@ const paperDraw = (p: Pen) => {
   p.ell(200, 320, 24, 24, "#c23a3a", 5);
 };
 
-/** everything with a face in shot `id` at time t — Microwave (10 scenes, script-v2-storyfirst.txt).
+/** everything with a face in shot `id` at time t — Microwave v3 (10 scenes, script-v2-storyfirst.txt).
  *  Times below are VO seconds from audio/words.json v2 (Edge ArdiNeural, Whisper small).
  *  Characters stand behind the lab bench (z ~71.5) like behind a counter; the magnetron is the
- *  3D box at x 177.6 on the bench (world.ts) — fx cards here are only for props held up / effects. */
+ *  3D box at x 177.6 on the bench (world.ts) — fx cards here are only for props held up / effects.
+ *  v3 profile mirror/roll verified by dot product against each camera's right vector (bodySide faces
+ *  screen-right by default): S2c faces EAST = screen-left (mirror=true, roll + leans toward the
+ *  colleagues on the left); S5/S6a face the magnetron WEST = screen-right (mirror=false, roll -). */
 export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stage => {
   const out: Stage = { places: [], fx: [] };
   const s = SHOTS[id - 1];
   LNAME = s.light;
   findSun(cam, SUN);
   const SPENCER: Who = { i: 1, o: FLEMING, okey: "flem" };
+  // navy cap: closest the kit gets to a Navy hat (no literal Navy hat; "cap" + navy colour)
+  const SPENCER_NAVY: Who = { i: 1, o: { ...FLEMING, hat: "cap", cap: "#1f2a5a" }, okey: "flem-navy" };
   const REKAN1: Who = { i: 4, o: townsfolk(1), okey: "f1" };
   const REKAN2: Who = { i: 5, o: townsfolk(2), okey: "f2" };
   const MODERN: Who = { i: 7, o: townsfolk(5), okey: "f5" };
-  if (id === 1) { // HOOK: golden bench — Spencer + Rekan, chocolate melting in the pocket
-    stand(cam, t, out, SPENCER, 179, 71.5, "grin");
-    stand(cam, t, out, REKAN1, 181.6, 72, "neutral");
-    out.fx.push({ key: "choc", cw: 300, ch: 200, draw: chocDraw, x: 179.5, y: D0 + 1.15, z: 70, w: 0.45, h: 0.3 });
-  } else if (id === 2) { // TARUHAN: colleagues laugh (t >= 11.60), Spencer bets (t >= 14.88)
-    stand(cam, t, out, SPENCER, 179.5, 71.5, t >= 14.88 ? "grin" : "neutral");
-    stand(cam, t, out, REKAN1, 176.8, 72, t >= 11.6 ? "laugh" : "neutral");
-    stand(cam, t, out, REKAN2, 181.8, 72, t >= 11.6 ? "laugh" : "neutral");
+  if (id === 1) { // HOOK: Spencer front, chocolate in hand + drip; shock on "meleleh" (t 2), grin after (t 3.5)
+    stand(cam, t, out, SPENCER, 179, 71.5, t < 2 ? "neutral" : t < 3.5 ? "shock" : "grin");
+    stand(cam, t, out, REKAN1, 181.6, 72, t >= 3.5 ? "laugh" : "neutral");
+    out.fx.push({ key: "choc", cw: 300, ch: 200, draw: chocDraw, x: 179.2, y: D0 + 1.3, z: 71.0, w: 0.45, h: 0.3 });
+    if (t >= 2) out.fx.push({ key: "drip", cw: 120, ch: 200, draw: dripDraw, x: 179.2, y: D0 + 1.05, z: 71.0, w: 0.12, h: 0.2 });
+  } else if (id === 2) { // TARUHAN: S2a/S2b front, S2c profile from the west (t >= 14.87); bet burst on "taruhan" (t 14.88)
+    if (t < 14.87) stand(cam, t, out, SPENCER, 179.5, 71.5, "neutral");
+    else sideStand(cam, t, out, SPENCER, 179.5, 71.5, t >= 14.88 ? "grin" : "neutral", true, 0.06);
+    stand(cam, t, out, REKAN1, 178.2, 70, t >= 11.6 ? "laugh" : "neutral");
+    stand(cam, t, out, REKAN2, 181, 73.5, t >= 11.6 ? "laugh" : "neutral");
     if (t >= 14.88 && t < 15.7) {
       const u = q((t - 14.88) / 0.82, 30);
       out.fx.push({ key: `betburst${u}`, cw: 500, ch: 500, draw: (p) => fxBurst(p, u), x: 179.5, y: D0 + 2.4, z: 71, w: 0.8, h: 0.8 });
     }
-  } else if (id === 3) { // ESKALASI 1: kernels on the bench, then POP on "meletup" (t 21.02)
-    stand(cam, t, out, SPENCER, 179, 71.5, "grin");
-    stand(cam, t, out, REKAN1, 181.8, 72, "neutral");
-    if (t < 21.02) out.fx.push({ key: "corn", cw: 300, ch: 150, draw: cornDraw, x: 179, y: D0 + 1.12, z: 70, w: 0.5, h: 0.25 });
-    if (t >= 21.02 && t < 21.82) {
-      const u = q((t - 21.02) / 0.8, 30);
-      out.fx.push({ key: `popburst${u}`, cw: 500, ch: 500, draw: (p) => fxBurst(p, u), x: 179, y: D0 + 1.6, z: 70, w: 0.9, h: 0.9 });
-      for (let n = 0; n < 3; n++) {
-        const age = ((t - 21.02 + n * 0.27) % 0.8) / 0.8;
-        out.fx.push({ key: `puff${n}${q(age, 30)}`, cw: 300, ch: 300, draw: (p) => fxPuff(p, q(age, 30)), x: 179 + (n - 1) * 0.25, y: D0 + 1.5 + age * 0.8, z: 70, w: 0.35, h: 0.35, soft: true });
+  } else if (id === 3) { // ESKALASI 1: S3a top-down flat corn (no characters); S3b CU pop; S3c gag kernel on Spencer's head
+    if (t < 20.83) {
+      out.fx.push({ key: "cornflat", cw: 300, ch: 150, draw: cornDraw, x: 179, y: D0 + 1.07, z: 70.2, w: 0.6, h: 0.3, flat: true });
+    } else {
+      stand(cam, t, out, SPENCER, 179, 71.5, t >= 21.02 ? "laugh" : "grin");
+      stand(cam, t, out, REKAN1, 181.8, 72, t >= 21.02 ? "shock" : "neutral");
+      if (t < 21.02) out.fx.push({ key: "corn", cw: 300, ch: 150, draw: cornDraw, x: 179, y: D0 + 1.12, z: 70, w: 0.5, h: 0.25 });
+      if (t >= 21.02) out.fx.push({ key: "gagkernel", cw: 200, ch: 200, draw: popDraw, x: 179, y: D0 + 2.15, z: 71.4, w: 0.18, h: 0.18 });
+      if (t >= 21.02 && t < 21.82) {
+        const u = q((t - 21.02) / 0.8, 30);
+        out.fx.push({ key: `popburst${u}`, cw: 500, ch: 500, draw: (p) => fxBurst(p, u), x: 179, y: D0 + 1.6, z: 70, w: 0.9, h: 0.9 });
+        for (let n = 0; n < 3; n++) {
+          const age = ((t - 21.02 + n * 0.27) % 0.8) / 0.8;
+          out.fx.push({ key: `puff${n}${q(age, 30)}`, cw: 300, ch: 300, draw: (p) => fxPuff(p, q(age, 30)), x: 179 + (n - 1) * 0.25, y: D0 + 1.5 + age * 0.8, z: 70, w: 0.35, h: 0.35, soft: true });
+        }
       }
     }
-  } else if (id === 4) { // ESKALASI 2: egg on the bench, then EXPLOSION on "meledak" (t 23.52) in the peeking colleague's face
+  } else if (id === 4) { // ESKALASI 2: egg on Rekan2's chest like a bomb; EXPLOSION on "meledak" (t 23.52); smoke in S4d
     stand(cam, t, out, SPENCER, 179, 71.5, t >= 23.52 ? "laugh" : "grin");
-    stand(cam, t, out, REKAN2, 181.8, 72, t >= 23.52 ? "shock" : "neutral");
-    if (t < 23.52) out.fx.push({ key: "egg", cw: 200, ch: 200, draw: eggDraw, x: 179.5, y: D0 + 1.2, z: 70, w: 0.3, h: 0.3 });
+    stand(cam, t, out, REKAN2, 181.8, 72, t >= 23.52 ? "shock" : "nervous");
+    if (t < 23.52) out.fx.push({ key: "egg", cw: 200, ch: 200, draw: eggDraw, x: 181.8, y: D0 + 1.35, z: 71.6, w: 0.3, h: 0.3 });
     if (t >= 23.52 && t < 24.4) {
       const u = q((t - 23.52) / 0.88, 30);
       out.fx.push({ key: `eggburst${u}`, cw: 500, ch: 500, draw: (p) => fxBurst(p, u), x: 181.8, y: D0 + 2.0, z: 71.5, w: 1.2, h: 1.2 });
       out.fx.push({ key: "yolk", cw: 200, ch: 200, draw: (p) => { p.ell(100, 100, 70, 60, "#f2a81e", 0); }, x: 181.8, y: D0 + 1.65, z: 71.9, w: 0.4, h: 0.35 });
     }
-  } else if (id === 5) { // PUTARAN: room still cold — Spencer + Rekan stare at the magnetron; cold puff drifts
-    stand(cam, t, out, SPENCER, 179, 71.5, "neutral");
-    stand(cam, t, out, REKAN1, 181.8, 72, "neutral");
+    if (t >= 24.0) {
+      for (let n = 0; n < 3; n++) {
+        const u = q(((t * 0.4 + n * 0.33) % 1), 30);
+        out.fx.push({ key: `smoke${n}${u}`, cw: 500, ch: 500, draw: (p) => fxPuff(p, u), x: 180 + (n - 1) * 0.4, y: D0 + 2.0 + n * 0.15, z: 70, w: 0.9, h: 0.9, soft: true });
+      }
+    }
+  } else if (id === 5) { // PUTARAN: Spencer in profile at the magnetron; Rekan1's face enters the frame; cold puff drifts
+    sideStand(cam, t, out, SPENCER, 179, 71.5, t < 28.04 ? "neutral" : "grin", false, -0.07);
+    stand(cam, t, out, REKAN1, 181.0, 72, "neutral");
     if (t >= 26.58) {
       const u = q(((t * 0.4) % 1), 30);
       out.fx.push({ key: `cold${u}`, cw: 500, ch: 500, draw: (p) => fxPuff(p, u), x: 177.6, y: D0 + 1.8, z: 70, w: 1.0, h: 1.0, soft: true });
     }
-  } else if (id === 6) { // REVEAL: waves + vibrating water molecules around the magnetron; burst on "Rahasianya" (t 31.18)
-    stand(cam, t, out, SPENCER, 180, 71.5, "grin");
+  } else if (id === 6) { // REVEAL: waves + vibrating molecules; S6b (t >= 33) molecules converge to a tight cluster
+    if (t < 33) sideStand(cam, t, out, SPENCER, 179.5, 71.5, "grin", false, -0.03);
     out.fx.push({ key: `waves${q(t, 30)}`, cw: 600, ch: 200, draw: waveDraw, x: 178.5, y: D0 + 2.3, z: 70, w: 2.2, h: 0.75 });
+    const cu = smooth(clamp01((t - 33) / 0.67));
     for (let n = 0; n < 5; n++) {
-      const bx = 177 + n * 0.55, by = D0 + 1.45 + 0.35 * Math.sin(n * 1.7);
+      const bx = (177 + n * 0.55) * (1 - cu) + (178.2 + (n - 2) * 0.35) * cu;
+      const by = (D0 + 1.45 + 0.35 * Math.sin(n * 1.7)) * (1 - cu) + (D0 + 1.6 + 0.15 * Math.sin(n * 1.7)) * cu;
+      const sz = 0.30 * (1 - cu) + 0.34 * cu;
       const jx = 0.06 * Math.sin(t * 11 + n * 2.1), jy = 0.06 * Math.cos(t * 13 + n * 1.3);
-      out.fx.push({ key: `mol${n}`, cw: 200, ch: 200, draw: molDraw, x: bx + jx, y: by + jy, z: 70.2, w: 0.3, h: 0.3 });
+      out.fx.push({ key: `mol${n}`, cw: 200, ch: 200, draw: molDraw, x: bx + jx, y: by + jy, z: 70.2, w: sz, h: sz });
     }
     if (t >= 31.18 && t < 31.9) {
       const u = q((t - 31.18) / 0.72, 30);
       out.fx.push({ key: `revealburst${u}`, cw: 500, ch: 500, draw: (p) => fxBurst(p, u), x: 178.5, y: D0 + 2.0, z: 70, w: 0.8, h: 0.8 });
     }
-  } else if (id === 7) { // BIO: Spencer alone — proud, then thoughtful on "otodidak" (t 41.08)
-    stand(cam, t, out, SPENCER, 180, 71.5, t >= 41.08 ? "neutral" : "smile");
-  } else if (id === 8) { // PATEN + RADARANGE: patent paper held up; bursts on "1945" (t 45.64) / "340" (t 53.34) / "5000" (t 55.36)
-    stand(cam, t, out, SPENCER, 179, 71.5, "grin");
-    stand(cam, t, out, REKAN1, 177, 72, "smile");
-    if (t >= 42.96) out.fx.push({ key: "patent", cw: 300, ch: 400, draw: paperDraw, x: 179, y: D0 + 1.7, z: 70.5, w: 0.4, h: 0.55 });
-    for (const [bt, nm] of [[45.64, "y1945"], [53.34, "n340"], [55.36, "n5000"]] as const) {
+  } else if (id === 7) { // BIO: Spencer alone in the navy cap — proud, then thoughtful on "otodidak" (t 41.08)
+    stand(cam, t, out, SPENCER_NAVY, 180, 71.5, t >= 41.08 ? "neutral" : "smile");
+  } else if (id === 8) { // PATEN + RADARANGE: S8a patent, S8b heroic low angle, S8c dial CU (no characters)
+    if (t < 48.67) {
+      stand(cam, t, out, SPENCER, 179, 71.5, "grin");
+      stand(cam, t, out, REKAN1, 177, 72, "smile");
+      if (t >= 42.96) out.fx.push({ key: "patent", cw: 300, ch: 400, draw: paperDraw, x: 179, y: D0 + 1.7, z: 70.5, w: 0.4, h: 0.55 });
+    } else if (t < 55.37) {
+      stand(cam, t, out, SPENCER, 184.8, 71.5, "grin");
+      stand(cam, t, out, REKAN1, 188.5, 71.5, "smile");
+    }
+    if (t >= 53.3) {
+      const u = q(((t * 0.4) % 1), 30);
+      out.fx.push({ key: `steam${u}`, cw: 500, ch: 500, draw: (p) => fxPuff(p, u), x: 186.1, y: D0 + 2.0, z: 69.0, w: 0.8, h: 0.8, soft: true });
+    }
+    for (const [bt, nm, bx] of [[45.64, "y1945", 179.5], [53.34, "n340", 185.5], [55.36, "n5000", 185.5]] as const) {
       if (t >= bt && t < bt + 0.7) {
         const u = q((t - bt) / 0.7, 30);
-        out.fx.push({ key: `${nm}${u}`, cw: 500, ch: 500, draw: (p) => fxBurst(p, u), x: 185.5, y: D0 + 2.2, z: 70, w: 0.8, h: 0.8 });
+        out.fx.push({ key: `${nm}${u}`, cw: 500, ch: 500, draw: (p) => fxBurst(p, u), x: bx, y: D0 + (nm === "y1945" ? 2.4 : 2.2), z: nm === "y1945" ? 71 : 69.0, w: 0.8, h: 0.8 });
       }
     }
-  } else if (id === 9) { // KINI: modern cook smiles at the tiny oven; Spencer grins beside him
+  } else if (id === 9) { // KINI: modern cook at the tiny oven + steam; Spencer grins beside him
     stand(cam, t, out, MODERN, 182.2, 71.5, "smile");
     stand(cam, t, out, SPENCER, 179, 72, "grin");
-  } else if (id === 10) { // PUNCHLINE: everyone laughs; chocolate callback + burst on "tercepat" (t 62.64)
-    stand(cam, t, out, SPENCER, 179, 71.5, "laugh");
-    stand(cam, t, out, REKAN1, 176.8, 72, "smile");
-    stand(cam, t, out, REKAN2, 182, 72, "smile");
-    out.fx.push({ key: "choc2", cw: 300, ch: 200, draw: chocDraw, x: 180.5, y: D0 + 1.15, z: 70, w: 0.45, h: 0.3 });
+    const u = q(((t * 0.4) % 1), 30);
+    out.fx.push({ key: `ovensteam${u}`, cw: 500, ch: 500, draw: (p) => fxPuff(p, u), x: 182.2, y: D0 + 1.6, z: 70.0, w: 0.7, h: 0.7, soft: true });
+  } else if (id === 10) { // PUNCHLINE: S10a laughing group + chocolate; S10b chocolate + oven + steam + burst
+    if (t < 62.63) {
+      stand(cam, t, out, REKAN1, 178.3, 72, "smile");
+      stand(cam, t, out, SPENCER, 179.3, 71.5, "laugh");
+      stand(cam, t, out, REKAN2, 180.3, 72, "smile");
+      stand(cam, t, out, MODERN, 181.3, 71.5, "smile");
+      out.fx.push({ key: "choc2", cw: 300, ch: 200, draw: chocDraw, x: 180.5, y: D0 + 1.15, z: 70, w: 0.45, h: 0.3 });
+    } else {
+      out.fx.push({ key: "choc3", cw: 300, ch: 200, draw: chocDraw, x: 182.2, y: D0 + 1.2, z: 69.4, w: 0.45, h: 0.3 });
+      const u = q(((t * 0.4) % 1), 30);
+      out.fx.push({ key: `ovensteam${u}`, cw: 500, ch: 500, draw: (p) => fxPuff(p, u), x: 182.2, y: D0 + 1.6, z: 70.0, w: 0.7, h: 0.7, soft: true });
+    }
     if (t >= 62.64 && t < 63.5) {
       const u = q((t - 62.64) / 0.86, 30);
-      out.fx.push({ key: `finalburst${u}`, cw: 500, ch: 500, draw: (p) => fxBurst(p, u), x: 180, y: D0 + 2.4, z: 70, w: 1.2, h: 1.2 });
+      out.fx.push({ key: `finalburst${u}`, cw: 500, ch: 500, draw: (p) => fxBurst(p, u), x: 182.2, y: D0 + 2.0, z: 69.8, w: 1.2, h: 1.2 });
     }
   }
   return out;
