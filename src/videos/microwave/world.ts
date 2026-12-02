@@ -647,7 +647,7 @@ export class World {
       coffee.position.set(180.3, D0 + 1.14, 69.8); R.add(coffee);
       const bowlS = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.11, 0.07, 14), new THREE.MeshLambertMaterial({ color: "#4a6a8a" }));
       bowlS.position.set(180.2, D0 + 1.075, 70.9); R.add(bowlS);
-      for (const [kx, kz] of [[178.4, 70.8], [179.8, 69.6], [178.9, 70.9], [180.0, 71.0]] as const) {
+      for (const [kx, kz] of [[178.4, 70.8], [179.8, 69.6], [179.1, 71.0], [180.0, 71.0]] as const) { // v3 TEST fix: kernel was (178.9,70.9) = 8.1 deg off-axis in S1a, half-cut at the right frame edge; (179.1,71.0) sits ~2 deg off-axis, fully in frame
         const k = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), new THREE.MeshLambertMaterial({ color: "#f2c230" }));
         k.scale.y = 0.7; k.position.set(kx, D0 + 1.065, kz); R.add(k);
       }

@@ -151,7 +151,7 @@ export const snapEnd = (snap: number): V3 => {
 //  S10b: design look missed the tiny oven by 1.7 m -> re-aimed at the oven, choc moved with it.
 //  S4a: design cam kept exactly; Spencer (x 179) is 37 deg off-axis so S4a is Rekan solo + egg.
 // shot 1 (hook, golden bench): ECU hand + chocolate -> MS of the two
-const S1a = (f: number) => dolly([180.3, D0 + 1.6, 69.3], [179, D0 + 1.4, 71.3], pushK(f, 0, 0.0025), { fov: 30 });
+const S1a = (f: number) => dolly([179.9, D0 + 1.6, 69.3], [179.1, D0 + 1.4, 71.3], pushK(f, 0, 0.0025), { fov: 30 }); // v3 TEST fix: was cam x 180.3 / look x 179 — the look ray drifted west with depth, so the head (x 179, deeper than the choc) sat ~190px left of centre, cut at the frame edge; cam 179.9 + look 179.1 put camera, choc (179.2,71.0) and head (179,71.5) on one line
 const S1b = (f: number) => dolly([176.5, D0 + 1.9, 64.5], [180, D0 + 1.5, 71], pushK(f, 40, 0.002), { fov: 38, roll: -0.03 });
 // shot 2 (1945 lab): wide 3/4 from the south-east -> MS Spencer + magnetron -> PROFILE 3/4 from the WEST
 // (v3 §2b: S2c is a different setup by content, not a push-in of S2b)
