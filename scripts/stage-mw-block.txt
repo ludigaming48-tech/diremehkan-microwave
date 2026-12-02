@@ -1,0 +1,130 @@
+/** a chocolate bar on a 300 x 200 canvas: brown bar with segments + a melting drip */
+const chocDraw = (p: Pen) => {
+  p.poly([[40, 60], [260, 60], [260, 150], [40, 150]], "#5a2d12", 8);
+  for (let i = 0; i < 4; i++) p.poly([[60 + i * 52, 70], [100 + i * 52, 70], [100 + i * 52, 140], [60 + i * 52, 140]], "#7a4520", 5);
+  p.ell(150, 158, 60, 12, "#5a2d12", 5); // melting drip
+};
+/** corn kernels on a 300 x 150 canvas: yellow ovals in a row */
+const cornDraw = (p: Pen) => {
+  for (let i = 0; i < 6; i++) p.ell(40 + i * 44, 75, 20, 26, "#f2c230", 5);
+};
+/** an egg on a 200 x 200 canvas: white shell */
+const eggDraw = (p: Pen) => {
+  p.ell(100, 110, 55, 70, "#f7f3e8", 6);
+  p.ell(100, 120, 22, 26, "#f2a81e", 5);
+};
+/** sine waves on a 600 x 200 canvas: three stacked waves (the invisible waves, made visible) */
+const waveDraw = (p: Pen) => {
+  for (let r = 0; r < 3; r++) {
+    const pts: [number, number][] = [];
+    for (let x = 0; x <= 600; x += 15) pts.push([x, 40 + r * 60 + 22 * Math.sin((x / 600) * Math.PI * 4 + r)]);
+    p.line(pts, "#4a90d9", 7);
+  }
+};
+/** one water molecule (H2O) on a 200 x 200 canvas: red oxygen + two white hydrogens */
+const molDraw = (p: Pen) => {
+  p.line([[100, 95], [62, 140]], "#8a94a6", 6, false);
+  p.line([[100, 95], [138, 140]], "#8a94a6", 6, false);
+  p.ell(100, 92, 30, 30, "#d94a4a", 6);
+  p.ell(60, 142, 18, 18, "#f7f7f7", 5);
+  p.ell(140, 142, 18, 18, "#f7f7f7", 5);
+};
+/** a patent paper on a 300 x 400 canvas: white sheet + text lines + red seal */
+const paperDraw = (p: Pen) => {
+  p.poly([[50, 30], [250, 30], [250, 370], [50, 370]], "#f7f3e8", 8);
+  for (let r = 0; r < 8; r++) p.poly([[75, 70 + r * 28], [225, 70 + r * 28], [225, 78 + r * 28], [75, 78 + r * 28]], "#8a94a6", 0);
+  p.ell(200, 320, 24, 24, "#c23a3a", 5);
+};
+
+/** everything with a face in shot `id` at time t — Microwave (10 scenes, script-v2-storyfirst.txt).
+ *  Times below are VO seconds from audio/words.json v2 (Edge ArdiNeural, Whisper small).
+ *  Characters stand behind the lab bench (z ~71.5) like behind a counter; the magnetron is the
+ *  3D box at x 177.6 on the bench (world.ts) — fx cards here are only for props held up / effects. */
+export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stage => {
+  const out: Stage = { places: [], fx: [] };
+  const s = SHOTS[id - 1];
+  LNAME = s.light;
+  findSun(cam, SUN);
+  const SPENCER: Who = { i: 1, o: FLEMING, okey: "flem" };
+  const REKAN1: Who = { i: 4, o: townsfolk(1), okey: "f1" };
+  const REKAN2: Who = { i: 5, o: townsfolk(2), okey: "f2" };
+  const MODERN: Who = { i: 7, o: townsfolk(5), okey: "f5" };
+  if (id === 1) { // HOOK: golden bench — Spencer + Rekan, chocolate melting in the pocket
+    stand(cam, t, out, SPENCER, 179, 71.5, "grin");
+    stand(cam, t, out, REKAN1, 181.6, 72, "neutral");
+    out.fx.push({ key: "choc", cw: 300, ch: 200, draw: chocDraw, x: 179.5, y: D0 + 1.15, z: 70, w: 0.45, h: 0.3 });
+  } else if (id === 2) { // TARUHAN: colleagues laugh (t >= 11.60), Spencer bets (t >= 14.88)
+    stand(cam, t, out, SPENCER, 179.5, 71.5, t >= 14.88 ? "grin" : "neutral");
+    stand(cam, t, out, REKAN1, 176.8, 72, t >= 11.6 ? "laugh" : "neutral");
+    stand(cam, t, out, REKAN2, 181.8, 72, t >= 11.6 ? "laugh" : "neutral");
+    if (t >= 14.88 && t < 15.7) {
+      const u = q((t - 14.88) / 0.82, 30);
+      out.fx.push({ key: `betburst${u}`, cw: 500, ch: 500, draw: (p) => fxBurst(p, u), x: 179.5, y: D0 + 2.4, z: 71, w: 0.8, h: 0.8 });
+    }
+  } else if (id === 3) { // ESKALASI 1: kernels on the bench, then POP on "meletup" (t 21.02)
+    stand(cam, t, out, SPENCER, 179, 71.5, "grin");
+    stand(cam, t, out, REKAN1, 181.8, 72, "neutral");
+    if (t < 21.02) out.fx.push({ key: "corn", cw: 300, ch: 150, draw: cornDraw, x: 179, y: D0 + 1.12, z: 70, w: 0.5, h: 0.25 });
+    if (t >= 21.02 && t < 21.82) {
+      const u = q((t - 21.02) / 0.8, 30);
+      out.fx.push({ key: `popburst${u}`, cw: 500, ch: 500, draw: (p) => fxBurst(p, u), x: 179, y: D0 + 1.6, z: 70, w: 0.9, h: 0.9 });
+      for (let n = 0; n < 3; n++) {
+        const age = ((t - 21.02 + n * 0.27) % 0.8) / 0.8;
+        out.fx.push({ key: `puff${n}${q(age, 30)}`, cw: 300, ch: 300, draw: (p) => fxPuff(p, q(age, 30)), x: 179 + (n - 1) * 0.25, y: D0 + 1.5 + age * 0.8, z: 70, w: 0.35, h: 0.35, soft: true });
+      }
+    }
+  } else if (id === 4) { // ESKALASI 2: egg on the bench, then EXPLOSION on "meledak" (t 23.52) in the peeking colleague's face
+    stand(cam, t, out, SPENCER, 179, 71.5, t >= 23.52 ? "laugh" : "grin");
+    stand(cam, t, out, REKAN2, 181.8, 72, t >= 23.52 ? "shock" : "neutral");
+    if (t < 23.52) out.fx.push({ key: "egg", cw: 200, ch: 200, draw: eggDraw, x: 179.5, y: D0 + 1.2, z: 70, w: 0.3, h: 0.3 });
+    if (t >= 23.52 && t < 24.4) {
+      const u = q((t - 23.52) / 0.88, 30);
+      out.fx.push({ key: `eggburst${u}`, cw: 500, ch: 500, draw: (p) => fxBurst(p, u), x: 181.8, y: D0 + 2.0, z: 71.5, w: 1.2, h: 1.2 });
+      out.fx.push({ key: "yolk", cw: 200, ch: 200, draw: (p) => { p.ell(100, 100, 70, 60, "#f2a81e", 0); }, x: 181.8, y: D0 + 1.65, z: 71.9, w: 0.4, h: 0.35 });
+    }
+  } else if (id === 5) { // PUTARAN: room still cold — Spencer + Rekan stare at the magnetron; cold puff drifts
+    stand(cam, t, out, SPENCER, 179, 71.5, "neutral");
+    stand(cam, t, out, REKAN1, 181.8, 72, "neutral");
+    if (t >= 26.58) {
+      const u = q(((t * 0.4) % 1), 30);
+      out.fx.push({ key: `cold${u}`, cw: 500, ch: 500, draw: (p) => fxPuff(p, u), x: 177.6, y: D0 + 1.8, z: 70, w: 1.0, h: 1.0, soft: true });
+    }
+  } else if (id === 6) { // REVEAL: waves + vibrating water molecules around the magnetron; burst on "Rahasianya" (t 31.18)
+    stand(cam, t, out, SPENCER, 180, 71.5, "grin");
+    out.fx.push({ key: `waves${q(t, 30)}`, cw: 600, ch: 200, draw: waveDraw, x: 178.5, y: D0 + 2.3, z: 70, w: 2.2, h: 0.75 });
+    for (let n = 0; n < 5; n++) {
+      const bx = 177 + n * 0.55, by = D0 + 1.45 + 0.35 * Math.sin(n * 1.7);
+      const jx = 0.06 * Math.sin(t * 11 + n * 2.1), jy = 0.06 * Math.cos(t * 13 + n * 1.3);
+      out.fx.push({ key: `mol${n}`, cw: 200, ch: 200, draw: molDraw, x: bx + jx, y: by + jy, z: 70.2, w: 0.3, h: 0.3 });
+    }
+    if (t >= 31.18 && t < 31.9) {
+      const u = q((t - 31.18) / 0.72, 30);
+      out.fx.push({ key: `revealburst${u}`, cw: 500, ch: 500, draw: (p) => fxBurst(p, u), x: 178.5, y: D0 + 2.0, z: 70, w: 0.8, h: 0.8 });
+    }
+  } else if (id === 7) { // BIO: Spencer alone — proud, then thoughtful on "otodidak" (t 41.08)
+    stand(cam, t, out, SPENCER, 180, 71.5, t >= 41.08 ? "neutral" : "smile");
+  } else if (id === 8) { // PATEN + RADARANGE: patent paper held up; bursts on "1945" (t 45.64) / "340" (t 53.34) / "5000" (t 55.36)
+    stand(cam, t, out, SPENCER, 179, 71.5, "grin");
+    stand(cam, t, out, REKAN1, 177, 72, "smile");
+    if (t >= 42.96) out.fx.push({ key: "patent", cw: 300, ch: 400, draw: paperDraw, x: 179, y: D0 + 1.7, z: 70.5, w: 0.4, h: 0.55 });
+    for (const [bt, nm] of [[45.64, "y1945"], [53.34, "n340"], [55.36, "n5000"]] as const) {
+      if (t >= bt && t < bt + 0.7) {
+        const u = q((t - bt) / 0.7, 30);
+        out.fx.push({ key: `${nm}${u}`, cw: 500, ch: 500, draw: (p) => fxBurst(p, u), x: 185.5, y: D0 + 2.2, z: 70, w: 0.8, h: 0.8 });
+      }
+    }
+  } else if (id === 9) { // KINI: modern cook smiles at the tiny oven; Spencer grins beside him
+    stand(cam, t, out, MODERN, 182.2, 71.5, "smile");
+    stand(cam, t, out, SPENCER, 179, 72, "grin");
+  } else if (id === 10) { // PUNCHLINE: everyone laughs; chocolate callback + burst on "tercepat" (t 62.64)
+    stand(cam, t, out, SPENCER, 179, 71.5, "laugh");
+    stand(cam, t, out, REKAN1, 176.8, 72, "smile");
+    stand(cam, t, out, REKAN2, 182, 72, "smile");
+    out.fx.push({ key: "choc2", cw: 300, ch: 200, draw: chocDraw, x: 180.5, y: D0 + 1.15, z: 70, w: 0.45, h: 0.3 });
+    if (t >= 62.64 && t < 63.5) {
+      const u = q((t - 62.64) / 0.86, 30);
+      out.fx.push({ key: `finalburst${u}`, cw: 500, ch: 500, draw: (p) => fxBurst(p, u), x: 180, y: D0 + 2.4, z: 70, w: 1.2, h: 1.2 });
+    }
+  }
+  return out;
+};
