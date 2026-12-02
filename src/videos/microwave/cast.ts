@@ -445,9 +445,9 @@ const jarDraw = (p: Pen) => {
 };
 
 /** a standing character helper: front view, timed expression */
-const stand = (cam: CamInfo, t: number, out: Stage, who: Who, x: number, z: number, expr: Expr, scale = 1, y = D0) => {
+const stand = (cam: CamInfo, t: number, out: Stage, who: Who, x: number, z: number, expr: Expr, scale = 1, y = D0, tilt = 0) => {
   out.places.push(person(cam, who, x, y, z, { side: false, mirror: false },
-    { mode: "stand", expr, blink: lidAt(t, who.i) }, {}, scale));
+    { mode: "stand", expr, blink: lidAt(t, who.i), tilt }, {}, scale));
   blob(out, x, y, z, scale);
 };
 /** a standing character in side/profile view, with an optional lean (Place.roll: + tips the head screen-left, - screen-right).
@@ -494,6 +494,19 @@ const popDraw = (p: Pen) => {
   p.ell(70, 110, 40, 36, "#f7f3e8", 6);
   p.ell(130, 105, 38, 34, "#f7f3e8", 6);
   p.ell(100, 70, 36, 32, "#fffdf5", 6);
+};
+/** a tap/impact sparkle on a 200 x 200 canvas: 4-point star (Spencer taps the magnetron, S2a prep) */
+const tapDraw = (p: Pen) => {
+  p.poly([[100, 10], [122, 78], [190, 100], [122, 122], [100, 190], [78, 122], [10, 100], [78, 78]], "#f2c230", 6);
+  p.ell(100, 100, 20, 20, "#fff2b0", 0);
+};
+/** a plate of food held flat on a 300 x 200 canvas: cream plate + rim + 3 food mounds (cook presents it, S9a prep) */
+const plateDraw = (p: Pen) => {
+  p.ell(150, 125, 125, 32, "#f2ead8", 6);
+  p.ell(150, 118, 95, 24, "#e0d0b0", 4);
+  p.ell(105, 100, 26, 18, "#d8b45a", 4);
+  p.ell(150, 92, 28, 20, "#7a9a5a", 4);
+  p.ell(195, 100, 26, 18, "#c25a3a", 4);
 };
 /** sine waves on a 600 x 200 canvas: three stacked waves (the invisible waves, made visible) */
 const waveDraw = (p: Pen) => {
@@ -542,8 +555,15 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
     out.fx.push({ key: "choc", cw: 300, ch: 200, draw: chocDraw, x: 179.2, y: D0 + 1.3, z: 71.0, w: 0.45, h: 0.3 });
     if (t >= 2) out.fx.push({ key: "drip", cw: 120, ch: 200, draw: dripDraw, x: 179.2, y: D0 + 1.05, z: 71.0, w: 0.12, h: 0.2 });
   } else if (id === 2) { // TARUHAN: S2a/S2b front, S2c profile from the west (t >= 14.87); bet burst on "taruhan" (t 14.88)
-    if (t < 14.87) stand(cam, t, out, SPENCER, 179.5, 71.5, "neutral");
-    else sideStand(cam, t, out, SPENCER, 179.5, 71.5, t >= 14.88 ? "grin" : "neutral", true, 0.06);
+    // PREP §2c (HOLD, 3 Des): S2a had no hand action — Spencer leans toward the magnetron (tilt +7:
+    // screen-right = west in both S2a/S2b) + tap sparkle at his right hand, for the whole front phase
+    // (t < 14.87, so no pop at the S2a->S2b glide; it ends with the S2c profile switch, W1).
+    // Rekan1-holds-cup was REJECTED: the cup is a fixed 3D object 2.1 m from Rekan1 (178.2,70) vs
+    // cup (180.3,69.8); moving either breaks the S2a->S2b glide staging.
+    if (t < 14.87) {
+      stand(cam, t, out, SPENCER, 179.5, 71.5, "neutral", 1, D0, 7);
+      out.fx.push({ key: "tapmag", cw: 200, ch: 200, draw: tapDraw, x: 179.2, y: D0 + 1.25, z: 71.2, w: 0.28, h: 0.28 });
+    } else sideStand(cam, t, out, SPENCER, 179.5, 71.5, t >= 14.88 ? "grin" : "neutral", true, 0.06);
     stand(cam, t, out, REKAN1, 178.2, 70, t >= 11.6 ? "laugh" : "neutral");
     stand(cam, t, out, REKAN2, 181, 73.5, t >= 11.6 ? "laugh" : "neutral");
     if (t >= 14.88 && t < 15.7) {
@@ -626,7 +646,13 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
       }
     }
   } else if (id === 9) { // KINI: modern cook at the tiny oven + steam; Spencer grins beside him
+    // PREP §2c (HOLD, 3 Des): S9a had no hand action (smile/grin only) — the cook now presents a
+    // plate of food at his waist (fx card at hand/chest, kit pattern). Alternative NOT chosen:
+    // Spencer opens the tiny-oven door — the door IS a separate mesh (world.ts tinyDoor) so a hinge
+    // is feasible, but it needs a world.ts change + the door is only 0.26 m tall (subtle at MS
+    // distance); the plate reads bigger. Bench plate (183.8,70.8) stays as set dressing.
     stand(cam, t, out, MODERN, 182.2, 71.5, "smile");
+    out.fx.push({ key: "plate9", cw: 300, ch: 200, draw: plateDraw, x: 182.2, y: D0 + 1.15, z: 71.2, w: 0.4, h: 0.27 });
     stand(cam, t, out, SPENCER, 179, 72, "grin");
     const u = q(((t * 0.4) % 1), 30);
     out.fx.push({ key: `ovensteam${u}`, cw: 500, ch: 500, draw: (p) => fxPuff(p, u), x: 182.2, y: D0 + 1.6, z: 70.0, w: 0.7, h: 0.7, soft: true });
